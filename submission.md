@@ -407,5 +407,63 @@ Ngoài 3 lỗi nghiệp vụ trên, diff cũng sửa đúng lọc ngày (`!isBef
 ## 6. Git, phạm vi sửa và build (mục 4.5)
 
 ```text
-GIT_SECTION_PLACEHOLDER
+> git log --oneline
+7bf8455 docs: submission with run evidence and review of sample-agent.diff
+2454505 fix(ui): sticky status banner and scroll to the selected rental panel
+d6e9391 feat(4.3): return with deposit settlement and return report
+e9841dd feat(4.2): paid rental extension with persisted history
+ebb7258 fix(4.1): inclusive date filter with 400 on invalid date; add category filter and pick-up
+41d938b docs: add agent conventions, spec and plan; make gradlew executable
+6a6dd0c chore: import original LensHub starter kit (unmodified)
+
+> git diff --stat 6a6dd0c HEAD
+ AGENTS.md                                          |  46 +++
+ docs/plan.md                                       |  98 ++++++
+ docs/spec.md                                       | 135 ++++++++
+ lenshub-rental/backend/gradlew                     |   0
+ .../com/lenshub/controller/RentalController.java   |  29 +-
+ .../com/lenshub/controller/ReportController.java   |  25 ++
+ .../java/com/lenshub/dto/ExtendRentalRequest.java  |   8 +
+ .../lenshub/exception/GlobalExceptionHandler.java  |   7 +
+ .../java/com/lenshub/model/RentalExtension.java    |  52 +++
+ .../repository/RentalExtensionRepository.java      |   9 +
+ .../com/lenshub/repository/RentalRepository.java   |   3 +
+ .../java/com/lenshub/service/RentalService.java    | 176 +++++++++-
+ .../java/com/lenshub/service/ReportService.java    |  51 +++
+ lenshub-rental/frontend/src/App.jsx                |  65 +++-
+ lenshub-rental/frontend/src/api/rentalsApi.js      |  34 +-
+ .../frontend/src/components/RentalDetailPanel.jsx  | 148 ++++++++
+ .../frontend/src/components/ReturnReport.jsx       |  71 ++++
+ lenshub-rental/frontend/src/format.js              |  13 +
+ lenshub-rental/frontend/src/styles.css             |   8 +
+ submission.md                                      | 377 +++++++++++++++++++--
+ 20 files changed, 1313 insertions(+), 42 deletions(-)
+
+> git status
+On branch main
+nothing to commit, working tree clean
+
+> cd lenshub-rental/frontend; npm run build
+
+> lenshub-frontend@1.0.0 build
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB │ gzip:  0.28 kB
+dist/assets/index-DhOiUCxb.css    1.48 kB │ gzip:  0.66 kB
+dist/assets/index-DjokLSEc.js   153.86 kB │ gzip: 49.09 kB
+✓ built in 1.22s
+
+> git check-ignore -v lenshub-rental/.env lenshub-rental/backend/build lenshub-rental/backend/.gradle lenshub-rental/frontend/node_modules lenshub-rental/frontend/dist
+lenshub-rental/.gitignore:1:.env        lenshub-rental/.env
+lenshub-rental/.gitignore:4:backend/build/      lenshub-rental/backend/build
+lenshub-rental/.gitignore:5:backend/.gradle/    lenshub-rental/backend/.gradle
+lenshub-rental/.gitignore:6:frontend/node_modules/      lenshub-rental/frontend/node_modules
+lenshub-rental/.gitignore:7:frontend/dist/      lenshub-rental/frontend/dist
 ```
+
+Nhận xét phạm vi: mọi tệp bị sửa đều nằm trong phạm vi đã ghi ở `AGENTS.md` mục 2.10 (mã nguồn `backend/src`, `frontend/src`, tài liệu `docs/`, `AGENTS.md`, `submission.md`). Không sửa `init.sql`, `sample-agent.diff`, `.env`, `build.gradle`, `package.json`, cấu hình Vite. Riêng `backend/gradlew` chỉ đổi quyền thực thi (0 dòng thay đổi) để `./gradlew` chạy được ngay trên macOS. Commit cuối (cập nhật mục 6 này) chỉ sửa `submission.md`.
