@@ -14,12 +14,25 @@ export async function fetchDevices() {
   return parseResponse(await fetch("/api/devices"));
 }
 
-export async function fetchRentals({ status = "", date = "" } = {}) {
+export async function fetchRentals({ status = "", category = "", date = "" } = {}) {
   const params = new URLSearchParams();
   if (status) params.set("status", status);
+  if (category) params.set("category", category);
   if (date) params.set("date", date);
   const query = params.toString();
   return parseResponse(await fetch(`/api/rentals${query ? `?${query}` : ""}`));
+}
+
+function postJson(url, payload) {
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload ?? {}),
+  });
+}
+
+export async function pickUpRental(id) {
+  return parseResponse(await postJson(`/api/rentals/${id}/pickup`));
 }
 
 export async function createRental(payload) {
