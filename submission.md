@@ -3,7 +3,7 @@
 - **Mã đề:** 02
 - **Họ và tên:** Phùng Văn Vượng
 - **Lớp:** HN-KS24-CNTT1
-- **Link repository GitHub:** https://github.com/<tai-khoan>/HN-KS24-CNTT1_AIDD_Hackathon01_PVV
+- **Link repository GitHub:** https://github.com/phungvanvuong010626/HN-KS24-CNTT1_AIDD_Hackathon01_PVV
 - **Hệ điều hành:** Windows 11
 - **Phiên bản Java, Node.js:** Java 17.0.12 (JDK 17 cho toolchain Gradle), Node.js v22.18.0, MySQL 8.0
 
