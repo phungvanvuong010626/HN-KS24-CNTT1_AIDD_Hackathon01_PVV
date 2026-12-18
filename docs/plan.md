@@ -84,7 +84,9 @@ Lệnh gọi API dùng `curl.exe` trên PowerShell; `BASE = http://localhost:808
 | Chưa nhận máy | `POST /rentals/2/return` | 409 |
 | Không tồn tại | `POST /rentals/999/return` | 404 |
 | Sau RETURNED | `POST /rentals/10/pickup`, `/rentals/10/extend`, `/rentals/10/return` | 409 cả ba |
-| Báo cáo ngày hôm nay | `GET /reports/returns?from=2026-12-21&to=2026-12-21` | `3, 2, 67, 5350000` |
+| Trả đúng/sớm không body | `POST /rentals/6/return` (không body) | `damageFee 0, refundAmount 500000` |
+| Trễ 3 ngày chưa chạm trần | chèn đơn thử PICKED_UP thiết bị 3 (250.000, cọc 800.000) kết thúc 2026-12-18 rồi trả | `lateFee 500000` (125.000+125.000+250.000), `refundAmount 300000` |
+| Báo cáo ngày hôm nay | `GET /reports/returns?from=2026-12-21&to=2026-12-21` (sau khi trả #6, #7, #10, #11) | `4, 2, 50, 5710000` |
 | Báo cáo sai tham số | thiếu `to`; `from=2026-13-01`; `from=2026-12-31&to=2026-12-01` | 400 cả ba |
 | Giao diện | Trả máy trên UI; xem báo cáo | số liệu khớp API |
 

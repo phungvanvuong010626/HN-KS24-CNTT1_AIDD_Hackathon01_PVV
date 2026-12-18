@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { extendRental, fetchExtensionHistory } from "../api/rentalsApi";
+import { extendRental, fetchExtensionHistory, returnRental } from "../api/rentalsApi";
 import { STATUS_LABELS, money } from "../format";
 
 const EXTENDABLE = ["RESERVED", "PICKED_UP"];
@@ -8,6 +8,7 @@ export default function RentalDetailPanel({ rentalId, onChanged, onClose }) {
   const [rental, setRental] = useState(null);
   const [history, setHistory] = useState([]);
   const [newEndDate, setNewEndDate] = useState("");
+  const [damageInput, setDamageInput] = useState("");
   const [message, setMessage] = useState(null);
 
   async function load() {
@@ -40,6 +41,26 @@ export default function RentalDetailPanel({ rentalId, onChanged, onClose }) {
     }
   }
 
+  async function handleReturn(event) {
+    event.preventDefault();
+    const raw = damageInput.trim();
+    // Empty -> not sent (backend uses 0). Digits -> number. Anything else is sent as typed so the backend rejects it (400).
+    const damageFee = raw === "" ? undefined : /^-?\d+$/.test(raw) ? Number(raw) : raw;
+    try {
+      const data = await returnRental(rentalId, damageFee);
+      setRental(data.rental);
+      const r = data.rental;
+      setMessage({
+        type: "ok",
+        text: `Đã trả máy. Phí trễ ${money(r.lateFee)}, phí hư hỏng ${money(r.damageFee)}, hoàn cọc ${money(r.refundAmount)}, thu thêm ${money(r.extraCharge)}`,
+      });
+      setDamageInput("");
+      onChanged();
+    } catch (err) {
+      setMessage({ type: "err", text: err.message });
+    }
+  }
+
   if (!rental) {
     return (
       <div className="card">
@@ -66,6 +87,15 @@ export default function RentalDetailPanel({ rentalId, onChanged, onClose }) {
         <div><span>Tiền cọc</span>{money(rental.deposit)}</div>
         <div><span>Số lần gia hạn</span>{rental.extensionCount}</div>
         <div><span>Phí gia hạn</span>{money(rental.extensionFee)}</div>
+        {rental.status === "RETURNED" && (
+          <>
+            <div><span>Ngày trả</span>{rental.returnedDate}</div>
+            <div><span>Phí trễ</span>{money(rental.lateFee)}</div>
+            <div><span>Phí hư hỏng</span>{money(rental.damageFee)}</div>
+            <div><span>Hoàn cọc</span>{money(rental.refundAmount)}</div>
+            <div><span>Thu thêm</span>{money(rental.extraCharge)}</div>
+          </>
+        )}
       </div>
 
       {EXTENDABLE.includes(rental.status) && (
@@ -74,6 +104,16 @@ export default function RentalDetailPanel({ rentalId, onChanged, onClose }) {
             Ngày trả mới <input type="date" value={newEndDate} onChange={(e) => setNewEndDate(e.target.value)} />
           </label>
           <button type="submit">Gia hạn</button>
+        </form>
+      )}
+
+      {rental.status === "PICKED_UP" && (
+        <form className="inline-form" onSubmit={handleReturn}>
+          <label>
+            Phí hư hỏng (VND){" "}
+            <input placeholder="Để trống = 0" value={damageInput} onChange={(e) => setDamageInput(e.target.value)} />
+          </label>
+          <button type="submit">Trả máy</button>
         </form>
       )}
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRental, fetchDevices, fetchHealth, fetchRentals, pickUpRental } from "./api/rentalsApi";
 import RentalDetailPanel from "./components/RentalDetailPanel";
+import ReturnReport from "./components/ReturnReport";
 import { CATEGORY_LABELS, STATUS_LABELS, money } from "./format";
 
 const INITIAL_FORM = {
@@ -148,6 +149,9 @@ export default function App() {
                   {(rental.status === "RESERVED" || rental.status === "PICKED_UP") && (
                     <button type="button" className="small" onClick={() => setSelectedId(rental.id)}>Gia hạn</button>
                   )}
+                  {rental.status === "PICKED_UP" && (
+                    <button type="button" className="small" onClick={() => setSelectedId(rental.id)}>Trả máy</button>
+                  )}
                   <button type="button" className="small secondary" onClick={() => setSelectedId(rental.id)}>Lịch sử</button>
                 </td>
               </tr>
@@ -155,6 +159,8 @@ export default function App() {
           </tbody>
         </table>
       </div>
+
+      <ReturnReport today={today} />
     </div>
   );
 }

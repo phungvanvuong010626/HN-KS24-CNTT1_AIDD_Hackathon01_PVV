@@ -43,6 +43,17 @@ export async function fetchExtensionHistory(id) {
   return parseResponse(await fetch(`/api/rentals/${id}/extensions`));
 }
 
+export async function returnRental(id, damageFee) {
+  return parseResponse(await postJson(`/api/rentals/${id}/return`, damageFee === undefined ? {} : { damageFee }));
+}
+
+export async function fetchReturnReport(from, to) {
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  return parseResponse(await fetch(`/api/reports/returns?${params.toString()}`));
+}
+
 export async function createRental(payload) {
   return parseResponse(
     await fetch("/api/rentals", {

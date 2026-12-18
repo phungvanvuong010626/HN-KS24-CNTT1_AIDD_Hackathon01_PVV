@@ -1,5 +1,6 @@
 package com.lenshub.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.lenshub.dto.CreateRentalRequest;
 import com.lenshub.exception.ApiException;
 import com.lenshub.model.Device;
@@ -27,6 +28,8 @@ public class RentalService {
   public static final int MAX_ADDED_DAYS = 7;
   public static final int FULL_PRICE_ADDED_DAYS = 3;
   public static final double DISCOUNTED_EXTENSION_RATE = 0.8;
+  public static final int HALF_PRICE_LATE_DAYS = 2;
+  public static final double HALF_PRICE_LATE_RATE = 0.5;
   private static final List<RentalStatus> ACTIVE_STATUSES = List.of(RentalStatus.RESERVED, RentalStatus.PICKED_UP);
 
   private final RentalRepository rentalRepository;
@@ -236,5 +239,54 @@ public class RentalService {
     rentalExtensionRepository.save(extension);
 
     return Map.of("rental", saved, "fee", fee, "history", listExtensions(saved.getId()));
+  }
+
+  /** Late days 1-2 at 50% of the daily rate, day 3 onwards at 100%; total capped at the deposit. */
+  public static int calculateLateFee(long lateDays, int dailyRate, int deposit) {
+    if (lateDays <= 0) {
+      return 0;
+    }
+    long halfPriceDays = Math.min(lateDays, HALF_PRICE_LATE_DAYS);
+    long fullPriceDays = Math.max(lateDays - HALF_PRICE_LATE_DAYS, 0);
+    long fee = Math.round(halfPriceDays * dailyRate * HALF_PRICE_LATE_RATE) + fullPriceDays * dailyRate;
+    return (int) Math.min(fee, deposit);
+  }
+
+  /** Missing or null damageFee means 0; otherwise it must be a JSON integer between 0 and Integer.MAX_VALUE. */
+  private int parseDamageFee(JsonNode body) {
+    JsonNode node = body == null ? null : body.get("damageFee");
+    if (node == null || node.isNull()) {
+      return 0;
+    }
+    if (!node.isIntegralNumber() || !node.canConvertToInt() || node.intValue() < 0) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "damageFee must be a whole number >= 0");
+    }
+    return node.intValue();
+  }
+
+  /**
+   * Returns a PICKED_UP rental on TODAY and settles the deposit.
+   * Early return (TODAY < endDate): no refund of unused days, lateFee = 0 (docs/spec.md section 6.1).
+   */
+  @Transactional
+  public Rental returnRental(Long rentalId, JsonNode body) {
+    Rental rental = findRental(rentalId);
+    int damageFee = parseDamageFee(body);
+    if (rental.getStatus() != RentalStatus.PICKED_UP) {
+      throw new ApiException(HttpStatus.CONFLICT, "Only PICKED_UP rentals can be returned");
+    }
+
+    LocalDate today = getToday();
+    long lateDays = Math.max(ChronoUnit.DAYS.between(rental.getEndDate(), today), 0);
+    int lateFee = calculateLateFee(lateDays, rental.getDevice().getDailyRate(), rental.getDeposit());
+    long totalCharge = (long) lateFee + damageFee;
+
+    rental.setLateFee(lateFee);
+    rental.setDamageFee(damageFee);
+    rental.setRefundAmount((int) Math.max(rental.getDeposit() - totalCharge, 0));
+    rental.setExtraCharge((int) Math.max(totalCharge - rental.getDeposit(), 0));
+    rental.setStatus(RentalStatus.RETURNED);
+    rental.setReturnedDate(today);
+    return rentalRepository.save(rental);
   }
 }

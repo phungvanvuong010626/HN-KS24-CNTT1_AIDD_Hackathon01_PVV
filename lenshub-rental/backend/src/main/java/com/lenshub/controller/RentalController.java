@@ -1,5 +1,6 @@
 package com.lenshub.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.lenshub.dto.CreateRentalRequest;
 import com.lenshub.dto.ExtendRentalRequest;
 import com.lenshub.model.Rental;
@@ -37,6 +38,13 @@ public class RentalController {
       @PathVariable Long id,
       @RequestBody(required = false) ExtendRentalRequest request) {
     return rentalService.extendRental(id, request == null ? null : request.getNewEndDate());
+  }
+
+  @PostMapping("/{id}/return")
+  public Map<String, Rental> returnRental(
+      @PathVariable Long id,
+      @RequestBody(required = false) JsonNode request) {
+    return Map.of("rental", rentalService.returnRental(id, request));
   }
 
   @GetMapping("/{id}/extensions")
