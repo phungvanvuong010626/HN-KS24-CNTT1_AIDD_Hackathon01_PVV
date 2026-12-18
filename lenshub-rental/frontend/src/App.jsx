@@ -70,7 +70,11 @@ export default function App() {
       <h1>LensHub</h1>
       <div className="meta">Quản lý thuê thiết bị chụp ảnh · Ngày hệ thống: {today}</div>
 
-      {banner && <div className={`banner ${banner.type}`}>{banner.text}</div>}
+      {banner && (
+        <div className={`banner sticky ${banner.type}`} onClick={() => setBanner(null)} title="Bấm để ẩn">
+          {banner.text}
+        </div>
+      )}
 
       <div className="card">
         <h3>Tạo đơn thuê</h3>

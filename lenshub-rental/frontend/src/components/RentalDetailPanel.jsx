@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { extendRental, fetchExtensionHistory, returnRental } from "../api/rentalsApi";
 import { STATUS_LABELS, money } from "../format";
 
@@ -10,6 +10,7 @@ export default function RentalDetailPanel({ rentalId, onChanged, onClose }) {
   const [newEndDate, setNewEndDate] = useState("");
   const [damageInput, setDamageInput] = useState("");
   const [message, setMessage] = useState(null);
+  const panelRef = useRef(null);
 
   async function load() {
     try {
@@ -25,6 +26,7 @@ export default function RentalDetailPanel({ rentalId, onChanged, onClose }) {
     setMessage(null);
     setNewEndDate("");
     load();
+    panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [rentalId]);
 
   async function handleExtend(event) {
@@ -63,14 +65,14 @@ export default function RentalDetailPanel({ rentalId, onChanged, onClose }) {
 
   if (!rental) {
     return (
-      <div className="card">
+      <div className="card" ref={panelRef}>
         {message ? <div className={`banner ${message.type}`}>{message.text}</div> : "Đang tải..."}
       </div>
     );
   }
 
   return (
-    <div className="card">
+    <div className="card" ref={panelRef}>
       <div className="panel-head">
         <h3>
           Đơn #{rental.id} · {rental.device?.name} · {rental.customerName}

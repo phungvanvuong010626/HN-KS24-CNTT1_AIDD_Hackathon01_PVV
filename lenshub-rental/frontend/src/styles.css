@@ -52,3 +52,4 @@ button.small { padding: 4px 8px; font-size: 13px; margin: 2px 4px 2px 0; }
 .facts span { display: block; color: #64748b; font-size: 12px; }
 .inline-form { display: flex; gap: 10px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
 h4 { margin: 16px 0 8px; }
+.banner.sticky { position: sticky; top: 8px; z-index: 10; cursor: pointer; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15); }
